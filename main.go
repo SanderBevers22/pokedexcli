@@ -70,6 +70,13 @@ func main() {
 		Callback: api.CommandInspect,
 		Config: cfg,
 	}
+	
+	commands["pokedex"] = api.CliCommand{
+		Name: "pokedex",
+		Description: "Prints a list of the pokemon you've caught.",
+		Callback: api.CommandPokedex,
+		Config: cfg,
+	}
 
 	for {
 		fmt.Print("Pokedex > ")

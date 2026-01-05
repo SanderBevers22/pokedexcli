@@ -581,3 +581,12 @@ func CommandInspect(cfg *Config,args []string)error{
 	fmt.Println("Pokemon not in your pokedex.")
 	return nil
 }
+
+func CommandPokedex(cfg *Config,args []string)error{
+	fmt.Println("Your Pokedex:")
+	for _,pokemon := range cfg.Pokedex{
+		fmt.Printf(" - %s\n",pokemon.Name)
+	}
+
+	return nil
+}
