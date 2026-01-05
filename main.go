@@ -4,6 +4,7 @@ import (
 	"os"
 	"fmt"
 	"time"
+	"math/rand"
 	"bufio"
 	"github.com/sanderbevers22/pokedexcli/internal/repl"
 	"github.com/sanderbevers22/pokedexcli/internal/api"
@@ -14,11 +15,13 @@ func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 	commands := map[string]api.CliCommand{}
 	cache := pokecache.NewCache(300 * time.Second)
+	rand.Seed(time.Now().UnixNano())
 
 	cfg := &api.Config{
 		NextURL: "https://pokeapi.co/api/v2/location-area",
 		PreviousURL: "",
 		Cache: cache,
+		Pokedex: make(map[string]api.PokemonInfo),
 	}
 
 	commands["exit"] = api.CliCommand{
@@ -51,6 +54,20 @@ func main() {
 		Name: "explore",
 		Description: "Outputs the pokemon that can be found within an area",
 		Callback: api.CommandExplore,
+		Config: cfg,
+	}
+
+	commands["catch"] = api.CliCommand{
+		Name: "catch",
+		Description: "This command tries to catch the pokemon given as an argument",
+		Callback: api.CommandCatch,
+		Config: cfg,
+	}
+
+	commands["inspect"] = api.CliCommand{
+		Name: "inspect",
+		Description: "Outputs the information about the given pokemon",
+		Callback: api.CommandInspect,
 		Config: cfg,
 	}
 
