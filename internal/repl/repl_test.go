@@ -15,15 +15,15 @@ func TestCleanInput(t *testing.T) {
 			expected: []string{"hello", "world"},
 		},
 		{
-			input: "",
+			input:    "",
 			expected: []string{""},
 		},
 		{
-			input: "  PIKACHU CHarMAnder SQUIRtle  ",
+			input:    "  PIKACHU CHarMAnder SQUIRtle  ",
 			expected: []string{"pikachu", "charmander", "squirtle"},
 		},
 		{
-			input: "98765",
+			input:    "98765",
 			expected: []string{"98765"},
 		},
 	}

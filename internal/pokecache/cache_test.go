@@ -61,4 +61,3 @@ func TestReapLoop(t *testing.T) {
 		t.Errorf("expected key to be reaped")
 	}
 }
-

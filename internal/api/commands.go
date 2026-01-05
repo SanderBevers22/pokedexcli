@@ -1,13 +1,13 @@
 package api
 
-import(
-	"fmt"
-	"io"
-	"os"
-	"net/http"
+import (
 	"encoding/json"
-	"math/rand"
+	"fmt"
 	"github.com/sanderbevers22/pokedexcli/internal/pokecache"
+	"io"
+	"math/rand"
+	"net/http"
+	"os"
 )
 
 type PokemonInfo struct {
@@ -343,86 +343,86 @@ type locationSpecificInfo struct {
 	} `json:"pokemon_encounters"`
 }
 
-type locationAreaRef struct{
+type locationAreaRef struct {
 	Name string `json:"name"`
-	URL string `json:"url"`
+	URL  string `json:"url"`
 }
 
-type locationAreaPage struct{
-	Count int `json:"count"`
-	Next string `json:"next"`
-	Previous string `json:"previous"`
-	Results []locationAreaRef `json:"results"`
+type locationAreaPage struct {
+	Count    int               `json:"count"`
+	Next     string            `json:"next"`
+	Previous string            `json:"previous"`
+	Results  []locationAreaRef `json:"results"`
 }
 
-type CliCommand struct{
-	Name string
+type CliCommand struct {
+	Name        string
 	Description string
-	Callback func(*Config,[]string)error
-	Config *Config
+	Callback    func(*Config, []string) error
+	Config      *Config
 }
 
-type Config struct{
-	NextURL string
+type Config struct {
+	NextURL     string
 	PreviousURL string
-	Cache *pokecache.Cache
-	Pokedex map[string]PokemonInfo
+	Cache       *pokecache.Cache
+	Pokedex     map[string]PokemonInfo
 }
 
-func CommandExit(cfg *Config,args []string)error{
+func CommandExit(cfg *Config, args []string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func CommandHelp(commands map[string]CliCommand)func(cfg *Config,args []string)error{
-	return func(cfg *Config,args []string)error{
+func CommandHelp(commands map[string]CliCommand) func(cfg *Config, args []string) error {
+	return func(cfg *Config, args []string) error {
 		fmt.Println("Welcome to the Pokedex!")
 		fmt.Println("Usage:")
 
-		for _,command := range commands{
-			fmt.Printf("%s: %s\n",command.Name,command.Description)
+		for _, command := range commands {
+			fmt.Printf("%s: %s\n", command.Name, command.Description)
 		}
 		return nil
 	}
 }
 
-func CommandMap(cfg *Config,args []string) error{
+func CommandMap(cfg *Config, args []string) error {
 	if cfg.NextURL == "" {
 		fmt.Println("You're on the last page.")
 		return nil
 	}
-	
-	if data,ok:=cfg.Cache.Get(cfg.NextURL); ok{
+
+	if data, ok := cfg.Cache.Get(cfg.NextURL); ok {
 		fmt.Println("Cache hit!")
-		return printLocations(data,cfg)
+		return printLocations(data, cfg)
 	}
-	
+
 	fmt.Println("Cache miss!")
 	resp, err := http.Get(cfg.NextURL)
-	if err != nil{
+	if err != nil {
 		return err
 	}
-	
+
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
-	if err != nil{
+	if err != nil {
 		return err
 	}
 
-	cfg.Cache.Add(cfg.NextURL,body)
-	
-	return printLocations(body,cfg)
+	cfg.Cache.Add(cfg.NextURL, body)
+
+	return printLocations(body, cfg)
 }
 
-func printLocations(data []byte, cfg *Config)error{
+func printLocations(data []byte, cfg *Config) error {
 	var result locationAreaPage
-	if err := json.Unmarshal(data,&result); err != nil{
+	if err := json.Unmarshal(data, &result); err != nil {
 		return err
 	}
 
-	for _, loc := range result.Results{
+	for _, loc := range result.Results {
 		fmt.Println(loc.Name)
 	}
 
@@ -432,149 +432,149 @@ func printLocations(data []byte, cfg *Config)error{
 	return nil
 }
 
-func CommandMapBack(cfg *Config,args []string) error{
+func CommandMapBack(cfg *Config, args []string) error {
 	if cfg.PreviousURL == "" {
 		fmt.Println("You're on the first page")
 		return nil
 	}
 
-	if data, ok:= cfg.Cache.Get(cfg.PreviousURL); ok{
+	if data, ok := cfg.Cache.Get(cfg.PreviousURL); ok {
 		fmt.Println("Cache Hit!")
-		return printLocations(data,cfg)
+		return printLocations(data, cfg)
 	}
 
 	fmt.Println("Cache miss!")
 	resp, err := http.Get(cfg.PreviousURL)
-	if err != nil{
+	if err != nil {
 		return err
 	}
-	
+
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
-	if err != nil{
+	if err != nil {
 		return err
 	}
 
-	cfg.Cache.Add(cfg.PreviousURL,body)
-	return printLocations(body,cfg)
+	cfg.Cache.Add(cfg.PreviousURL, body)
+	return printLocations(body, cfg)
 }
 
-func printPokemonForLocation(data []byte)error{
-	var	location locationSpecificInfo
+func printPokemonForLocation(data []byte) error {
+	var location locationSpecificInfo
 
-	if err := json.Unmarshal(data,&location); err!=nil{
+	if err := json.Unmarshal(data, &location); err != nil {
 		return err
 	}
-	
+
 	fmt.Println("Found Pokemon:")
-	for _,encounter := range location.PokemonEncounters{
-		fmt.Printf("- %s\n",encounter.Pokemon.Name)
+	for _, encounter := range location.PokemonEncounters {
+		fmt.Printf("- %s\n", encounter.Pokemon.Name)
 	}
 
 	return nil
 }
 
-func CommandExplore(cfg *Config,args []string)error{
+func CommandExplore(cfg *Config, args []string) error {
 	if len(args) == 0 {
 		return fmt.Errorf("Please enter the name of a location to explore.")
 	}
 
 	areaName := args[0]
 	baseURL := "https://pokeapi.co/api/v2/location-area/"
-	locURL := baseURL+areaName
-	
-	fmt.Printf("Exploring location: %s\n",areaName)
-	if data, ok := cfg.Cache.Get(locURL); ok{
+	locURL := baseURL + areaName
+
+	fmt.Printf("Exploring location: %s\n", areaName)
+	if data, ok := cfg.Cache.Get(locURL); ok {
 		fmt.Println("Cache Hit!")
 		return printPokemonForLocation(data)
 	}
 
 	fmt.Println("Cache miss!")
 	resp, err := http.Get(locURL)
-	if err != nil{
+	if err != nil {
 		return err
 	}
-	
+
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
-	if err != nil{
+	if err != nil {
 		return err
 	}
 
-	cfg.Cache.Add(locURL,body)
+	cfg.Cache.Add(locURL, body)
 	return printPokemonForLocation(body)
 }
 
-func CommandCatch(cfg *Config,args []string)error{
+func CommandCatch(cfg *Config, args []string) error {
 	if len(args) == 0 {
 		return fmt.Errorf("Please enter the name of a Pokemon.")
 	}
 
 	pokemon := args[0]
 	baseURL := "https://pokeapi.co/api/v2/pokemon/"
-	url := baseURL+pokemon
-	
-	fmt.Printf("Throwing a Pokeball at %s...\n",pokemon)
-	if data, ok := cfg.Cache.Get(url); ok{
+	url := baseURL + pokemon
+
+	fmt.Printf("Throwing a Pokeball at %s...\n", pokemon)
+	if data, ok := cfg.Cache.Get(url); ok {
 		fmt.Println("Cache Hit!")
-		return printCatch(data,cfg)
+		return printCatch(data, cfg)
 	}
 
 	fmt.Println("Cache miss!")
 	resp, err := http.Get(url)
-	if err != nil{
+	if err != nil {
 		return err
 	}
-	
+
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
-	if err != nil{
+	if err != nil {
 		return err
 	}
 
-	cfg.Cache.Add(url,body)
-	return printCatch(body,cfg)
+	cfg.Cache.Add(url, body)
+	return printCatch(body, cfg)
 }
 
-func printCatch(data []byte, cfg *Config)error{
+func printCatch(data []byte, cfg *Config) error {
 	var pokemon PokemonInfo
 
-	if err := json.Unmarshal(data,&pokemon); err !=nil{
+	if err := json.Unmarshal(data, &pokemon); err != nil {
 		return err
 	}
-	
-	roll := rand.Intn(pokemon.BaseExperience +1)
-	if roll < 50{
-		fmt.Printf("%s was caught!\n",pokemon.Name)
-		cfg.Pokedex[pokemon.Name]=pokemon
-	}else{
-		fmt.Printf("%s escaped!\n",pokemon.Name)
+
+	roll := rand.Intn(pokemon.BaseExperience + 1)
+	if roll < 50 {
+		fmt.Printf("%s was caught!\n", pokemon.Name)
+		cfg.Pokedex[pokemon.Name] = pokemon
+	} else {
+		fmt.Printf("%s escaped!\n", pokemon.Name)
 	}
 
-	return nil	
+	return nil
 }
 
-func CommandInspect(cfg *Config,args []string)error{
-	if len(args)==0{
+func CommandInspect(cfg *Config, args []string) error {
+	if len(args) == 0 {
 		return fmt.Errorf("Please provide the name of a pokemon in your Pokedex.")
 	}
 
 	name := args[0]
 	pokemon, ok := cfg.Pokedex[name]
-	if ok{
-		fmt.Printf("Name: %s\n",pokemon.Name)
-		fmt.Printf("Height: %d\n",pokemon.Height)
-		fmt.Printf("Weight: %d\n",pokemon.Weight)
+	if ok {
+		fmt.Printf("Name: %s\n", pokemon.Name)
+		fmt.Printf("Height: %d\n", pokemon.Height)
+		fmt.Printf("Weight: %d\n", pokemon.Weight)
 		fmt.Println("Stats:")
-		for _,stats := range pokemon.Stats{
-			fmt.Printf("  -%s: %v\n",stats.Stat.Name,stats.BaseStat)
+		for _, stats := range pokemon.Stats {
+			fmt.Printf("  -%s: %v\n", stats.Stat.Name, stats.BaseStat)
 		}
 		fmt.Println("Types:")
-		for _,types := range pokemon.Types{
-			fmt.Printf("  - %s\n",types.Type.Name)
+		for _, types := range pokemon.Types {
+			fmt.Printf("  - %s\n", types.Type.Name)
 		}
 		return nil
 	}
@@ -582,10 +582,10 @@ func CommandInspect(cfg *Config,args []string)error{
 	return nil
 }
 
-func CommandPokedex(cfg *Config,args []string)error{
+func CommandPokedex(cfg *Config, args []string) error {
 	fmt.Println("Your Pokedex:")
-	for _,pokemon := range cfg.Pokedex{
-		fmt.Printf(" - %s\n",pokemon.Name)
+	for _, pokemon := range cfg.Pokedex {
+		fmt.Printf(" - %s\n", pokemon.Name)
 	}
 
 	return nil
